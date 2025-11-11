@@ -1,0 +1,1390 @@
+@media (max-width: 767px) and (orientation: landscape) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+            
+            .info-panel {
+                padding: 8px;
+                margin-bottom: 10px;
+            }
+            
+            .current-player {
+                font-size: 16px;
+                margin-bottom: 5px;
+            }
+            
+            .instructions {
+                font-size: 12px;
+            }
+            
+            .board {
+                width: min(300px, 50vh);
+            }
+            
+            .buttons {
+                margin-top: 10px;
+                gap: 5px;
+            }
+            
+            button {
+                padding: 8px 15px;
+                font-size: 13px;
+                min-height: 38px;
+            }
+        }<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quelhas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            margin: 0;
+        }
+        
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 28px;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                padding: 30px;
+                width: auto;
+            }
+            
+            h1 {
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+        }
+        
+        .menu-screen {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .menu-screen h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+            font-size: 22px;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .mode-btn, .rules-btn {
+            padding: 15px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            transition: all 0.3s;
+            font-weight: bold;
+            touch-action: manipulation;
+            min-height: 50px;
+        }
+        
+        @media (min-width: 768px) {
+            .menu-screen {
+                padding: 20px;
+            }
+            
+            .menu-screen h2 {
+                margin-bottom: 30px;
+                font-size: 28px;
+            }
+            
+            .mode-buttons {
+                gap: 15px;
+            }
+            
+            .mode-btn, .rules-btn {
+                padding: 15px 30px;
+                font-size: 18px;
+            }
+        }
+        
+        .mode-btn:hover, .rules-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .rules-btn {
+            background: #9E9E9E;
+            margin-top: 10px;
+        }
+        
+        .rules-btn:hover {
+            background: #757575;
+        }
+        
+        .game-screen {
+            display: none;
+        }
+        
+        .game-screen.active {
+            display: block;
+        }
+        
+        .info-panel {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .current-player {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+        
+        .instructions {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+        
+        @media (min-width: 768px) {
+            .info-panel {
+                margin-bottom: 20px;
+                padding: 15px;
+            }
+            
+            .current-player {
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+            
+            .instructions {
+                font-size: 14px;
+                margin-top: 10px;
+            }
+        }
+        
+        .ai-thinking {
+            color: #FF9800;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 0;
+            border: 2px solid #333;
+            margin: 0 auto;
+            background: #fff;
+            max-width: 100%;
+            aspect-ratio: 1;
+            width: min(500px, 100vw - 40px);
+        }
+        
+        .cell {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #ccc;
+            background: white;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+            touch-action: manipulation;
+        }
+        
+        @media (max-width: 767px) {
+            .board {
+                width: min(350px, calc(100vw - 40px));
+            }
+        }
+        
+        @media (max-width: 380px) {
+            .board {
+                width: calc(100vw - 30px);
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+        
+        .cell:hover:not(.occupied) {
+            background: #e0e0ff;
+        }
+        
+        @media (hover: none) {
+            .cell:hover:not(.occupied) {
+                background: white;
+            }
+        }
+        
+        .cell.preview {
+            background: #b0d4ff !important;
+        }
+        
+        .cell.occupied {
+            background: #333;
+            cursor: not-allowed;
+        }
+        
+        .cell.occupied::after {
+            content: '';
+            position: absolute;
+            background: white;
+        }
+        
+        .cell.vertical::after {
+            width: 3px;
+            height: 70%;
+            left: 50%;
+            top: 15%;
+            transform: translateX(-50%);
+        }
+        
+        .cell.horizontal::after {
+            width: 70%;
+            height: 3px;
+            top: 50%;
+            left: 15%;
+            transform: translateY(-50%);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-weight: bold;
+            touch-action: manipulation;
+            min-height: 44px;
+        }
+        
+        @media (min-width: 768px) {
+            .buttons {
+                gap: 10px;
+                margin-top: 20px;
+                flex-wrap: nowrap;
+            }
+            
+            button {
+                padding: 12px 24px;
+                font-size: 16px;
+            }
+        }
+        
+        .confirm-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .confirm-btn:hover:not(:disabled) {
+            background: #45a049;
+        }
+        
+        .cancel-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .cancel-btn:hover {
+            background: #da190b;
+        }
+        
+        .reset-btn {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background: #0b7dda;
+        }
+        
+        .back-btn {
+            background: #9E9E9E;
+            color: white;
+        }
+        
+        .back-btn:hover {
+            background: #757575;
+        }
+        
+        .swap-btn {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .swap-btn:hover {
+            background: #e68900;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .game-over.show {
+            display: flex;
+        }
+        
+        .game-over-content, .rules-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .rules-content {
+            text-align: left;
+        }
+        
+        .rules-content h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+            text-align: center;
+        }
+        
+        .rules-content h3 {
+            color: #667eea;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        
+        .rules-content p, .rules-content ul {
+            margin-bottom: 12px;
+            line-height: 1.5;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        @media (min-width: 768px) {
+            .game-over-content {
+                max-width: 400px;
+                padding: 40px;
+            }
+            
+            .rules-content {
+                max-width: 600px;
+                max-height: 80vh;
+                padding: 40px;
+            }
+            
+            .rules-content h2 {
+                margin-bottom: 20px;
+                font-size: 28px;
+            }
+            
+            .rules-content h3 {
+                margin-top: 20px;
+                margin-bottom: 10px;
+                font-size: 20px;
+            }
+            
+            .rules-content p, .rules-content ul {
+                margin-bottom: 15px;
+                line-height: 1.6;
+                font-size: 16px;
+            }
+        }
+        
+        .rules-content ul {
+            padding-left: 20px;
+        }
+        
+        .rules-content li {
+            margin-bottom: 6px;
+        }
+        
+        @media (min-width: 768px) {
+            .rules-content li {
+                margin-bottom: 8px;
+            }
+        }
+        
+        .rules-content strong {
+            color: #667eea;
+        }
+        
+        .game-over-content h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .game-over-content p {
+            margin-bottom: 15px;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        
+        @media (min-width: 768px) {
+            .game-over-content h2 {
+                margin-bottom: 20px;
+                font-size: 28px;
+            }
+            
+            .game-over-content p {
+                margin-bottom: 20px;
+                font-size: 18px;
+            }
+        }
+        
+        .rules-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .rules-modal.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>QUELHAS</h1>
+        
+        <div class="menu-screen" id="menuScreen">
+            <h2>Escolha o Modo de Jogo</h2>
+            <div class="mode-buttons">
+                <button class="rules-btn" onclick="showRules()">📖 Regras do Jogo</button>
+                <button class="mode-btn" onclick="startGame('pvp')">Dois Jogadores</button>
+                <button class="mode-btn" onclick="startGame('ai-easy')">vs IA - Nível 1 (Fácil)</button>
+                <button class="mode-btn" onclick="startGame('ai-medium')">vs IA - Nível 2 (Médio)</button>
+            </div>
+        </div>
+        
+        <div class="game-screen" id="gameScreen">
+            <div class="info-panel">
+                <div class="current-player" id="currentPlayer">Vez do 1º Jogador</div>
+                <div class="instructions" id="instructions">
+                    Clique nas células para selecionar onde colocar as peças (mínimo 2 adjacentes)
+                </div>
+                <div class="ai-thinking" id="aiThinking" style="display:none;">IA a pensar...</div>
+            </div>
+            
+            <div class="board" id="board"></div>
+            
+            <div class="buttons">
+                <button class="cancel-btn" id="cancelBtn" style="display:none;">Cancelar</button>
+                <button class="confirm-btn" id="confirmBtn" disabled>Confirmar Jogada</button>
+                <button class="swap-btn" id="swapBtn" style="display:none;">Trocar Orientações</button>
+                <button class="reset-btn" id="resetBtn">Novo Jogo</button>
+                <button class="back-btn" id="backBtn" onclick="backToMenu()">Menu</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2>Fim de Jogo!</h2>
+            <p id="winnerText"></p>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                <button class="reset-btn" onclick="resetGame()">Jogar Novamente</button>
+                <button class="back-btn" onclick="backToMenu()">Menu Principal</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="rules-modal" id="rulesModal">
+        <div class="rules-content">
+            <h2>📖 Regras do Quelhas</h2>
+            
+            <h3>Objetivo</h3>
+            <p><strong>Perde o jogador que realizar a última jogada!</strong></p>
+            
+            <h3>Material</h3>
+            <ul>
+                <li>Tabuleiro quadrado 10×10</li>
+                <li>100 peças pretas com uma risca branca</li>
+            </ul>
+            
+            <h3>Jogadores</h3>
+            <p>Existem dois jogadores:</p>
+            <ul>
+                <li><strong>1º Jogador (Vertical)</strong> - Coloca peças com risca vertical</li>
+                <li><strong>2º Jogador (Horizontal)</strong> - Coloca peças com risca horizontal</li>
+            </ul>
+            
+            <h3>Como Jogar</h3>
+            <p>Os jogadores alternam turnos, começando pelo 1º Jogador:</p>
+            <ul>
+                <li>Cada jogada consiste em colocar <strong>duas ou mais peças</strong> em casas livres do tabuleiro</li>
+                <li>As peças devem estar <strong>ortogonalmente contíguas</strong> (coladas umas às outras)</li>
+                <li>O <strong>1º Jogador</strong> só pode colocar peças verticalmente (na mesma coluna)</li>
+                <li>O <strong>2º Jogador</strong> só pode colocar peças horizontalmente (na mesma linha)</li>
+            </ul>
+            
+            <h3>Regra Especial</h3>
+            <p>Na sua primeira jogada, o 2º Jogador pode optar por <strong>trocar orientações</strong>:</p>
+            <ul>
+                <li>Aproveita a jogada do adversário como sendo sua</li>
+                <li>A partir daí, passa a jogar como Vertical (1º Jogador)</li>
+                <li>O adversário passa a jogar como Horizontal (2º Jogador)</li>
+            </ul>
+            
+            <h3>Fim do Jogo</h3>
+            <p>O jogo termina quando um jogador não consegue realizar uma jogada válida. Nesse caso, <strong>o jogador anterior (que fez a última jogada) perde o jogo</strong>.</p>
+            
+            <div style="text-align: center; margin-top: 25px; display: flex; flex-direction: column; gap: 10px;">
+                <button class="reset-btn" onclick="closeRules()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BOARD_SIZE = 10;
+        let board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
+        let currentPlayer = 'vertical';
+        let selectedCells = [];
+        let moveCount = 0;
+        let canSwap = false;
+        let gameMode = 'pvp'; // 'pvp', 'ai-easy', 'ai-medium'
+        let aiPlayer = 'horizontal'; // A IA joga como horizontal
+        let isAiThinking = false;
+        let orientationSwapped = false; // Rastreia se houve troca de orientações
+        
+        function startGame(mode) {
+            gameMode = mode;
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('gameScreen').classList.add('active');
+            resetGame();
+        }
+        
+        function backToMenu() {
+            document.getElementById('menuScreen').style.display = 'block';
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('gameOver').classList.remove('show');
+            resetGame();
+        }
+        
+        function showRules() {
+            document.getElementById('rulesModal').classList.add('show');
+        }
+        
+        function closeRules() {
+            document.getElementById('rulesModal').classList.remove('show');
+        }
+        
+        function initBoard() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+            
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    cell.addEventListener('click', () => handleCellClick(row, col));
+                    boardElement.appendChild(cell);
+                }
+            }
+            
+            updateDisplay();
+        }
+        
+        function handleCellClick(row, col) {
+            if (isAiThinking) return;
+            if (gameMode !== 'pvp' && currentPlayer === aiPlayer) return;
+            if (board[row][col] !== null) return;
+            
+            const index = selectedCells.findIndex(c => c.row === row && c.col === col);
+            
+            if (index !== -1) {
+                selectedCells.splice(index, 1);
+            } else {
+                selectedCells.push({ row, col });
+            }
+            
+            updatePreview();
+            validateSelection();
+        }
+        
+        function updatePreview() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.classList.remove('preview');
+            });
+            
+            selectedCells.forEach(({ row, col }) => {
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                cell.classList.add('preview');
+            });
+        }
+        
+        function validateSelection() {
+            const confirmBtn = document.getElementById('confirmBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            
+            if (selectedCells.length === 0) {
+                confirmBtn.disabled = true;
+                cancelBtn.style.display = 'none';
+                return;
+            }
+            
+            cancelBtn.style.display = 'inline-block';
+            
+            if (selectedCells.length < 2) {
+                confirmBtn.disabled = true;
+                return;
+            }
+            
+            const sorted = [...selectedCells].sort((a, b) => {
+                if (currentPlayer === 'vertical') {
+                    return a.row - b.row || a.col - b.col;
+                } else {
+                    return a.col - b.col || a.row - b.row;
+                }
+            });
+            
+            let isValid = true;
+            
+            if (currentPlayer === 'vertical') {
+                const col = sorted[0].col;
+                if (!sorted.every(c => c.col === col)) {
+                    isValid = false;
+                }
+                
+                for (let i = 1; i < sorted.length; i++) {
+                    if (sorted[i].row - sorted[i-1].row !== 1) {
+                        isValid = false;
+                        break;
+                    }
+                }
+            } else {
+                const row = sorted[0].row;
+                if (!sorted.every(c => c.row === row)) {
+                    isValid = false;
+                }
+                
+                for (let i = 1; i < sorted.length; i++) {
+                    if (sorted[i].col - sorted[i-1].col !== 1) {
+                        isValid = false;
+                        break;
+                    }
+                }
+            }
+            
+            confirmBtn.disabled = !isValid;
+        }
+        
+        function confirmMove() {
+            selectedCells.forEach(({ row, col }) => {
+                board[row][col] = currentPlayer;
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                cell.classList.remove('preview');
+                cell.classList.add('occupied', currentPlayer);
+            });
+            
+            const playerWhoJustMoved = currentPlayer;
+            moveCount++;
+            selectedCells = [];
+            
+            // Trocar para o próximo jogador para verificar se ele tem jogadas
+            const nextPlayer = currentPlayer === 'vertical' ? 'horizontal' : 'vertical';
+            
+            // Verificar se o próximo jogador tem jogadas disponíveis
+            if (!hasMovesAvailable(nextPlayer)) {
+                // O próximo jogador não tem jogadas, então o jogador atual (que acabou de jogar) PERDE
+                endGame(playerWhoJustMoved);
+                return;
+            }
+            
+            if (moveCount === 1) {
+                canSwap = true;
+                switchPlayer();
+                if (gameMode === 'pvp') {
+                    document.getElementById('swapBtn').style.display = 'inline-block';
+                }
+                updateDisplay();
+                
+                if (gameMode !== 'pvp' && currentPlayer === aiPlayer) {
+                    setTimeout(() => aiMove(), 500);
+                }
+            } else {
+                switchPlayer();
+                updateDisplay();
+                
+                if (gameMode !== 'pvp' && currentPlayer === aiPlayer) {
+                    setTimeout(() => aiMove(), 500);
+                }
+            }
+        }
+        
+        function swapPlayers() {
+            // Quando troca, o 2º jogador aproveita a jogada anterior como sendo dele
+            // Marca que houve troca de orientações
+            orientationSwapped = true;
+            canSwap = false;
+            moveCount++; // A primeira jogada do 2º jogador já está efectuada
+            document.getElementById('swapBtn').style.display = 'none';
+            
+            // Após a troca:
+            // - O 2º jogador fica com Vertical (aproveitou a jogada)
+            // - O 1º jogador passa a jogar com Horizontal
+            // - É a vez do 1º jogador
+            // - currentPlayer deve ser 'horizontal' (orientação do 1º jogador agora)
+            
+            // Como currentPlayer já é 'horizontal' (estava na vez do 2º jogador), 
+            // não precisamos de mudar, mas agora representa o 1º jogador
+            
+            if (gameMode !== 'pvp') {
+                aiPlayer = aiPlayer === 'vertical' ? 'horizontal' : 'vertical';
+            }
+            
+            updateDisplay();
+            
+            if (gameMode !== 'pvp' && currentPlayer === aiPlayer) {
+                setTimeout(() => aiMove(), 500);
+            }
+        }
+        
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 'vertical' ? 'horizontal' : 'vertical';
+            canSwap = false;
+            document.getElementById('swapBtn').style.display = 'none';
+            updateDisplay();
+        }
+        
+        // ============ ALGORITMO MINIMAX COM ALPHA-BETA TT E MCTS ============
+        
+        let transpositionTable = new Map();
+        let searchStartTime = 0;
+        let timeLimit = 5000; // 5 segundos
+        
+        // ===== MCTS Classes e Funções =====
+        class MCTSNode {
+            constructor(board, player, move = null, parent = null) {
+                this.board = board.map(row => [...row]);
+                this.player = player;
+                this.move = move;
+                this.parent = parent;
+                this.children = [];
+                this.wins = 0;
+                this.visits = 0;
+                this.untriedMoves = null;
+            }
+            
+            getUntriedMoves() {
+                if (this.untriedMoves === null) {
+                    this.untriedMoves = this.getAllMovesForBoard(this.player);
+                }
+                return this.untriedMoves;
+            }
+            
+            getAllMovesForBoard(player) {
+                const moves = [];
+                const b = this.board;
+                
+                if (player === 'vertical') {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        for (let row = 0; row < BOARD_SIZE - 1; row++) {
+                            if (b[row][col] === null && b[row + 1][col] === null) {
+                                const move = [{ row, col }];
+                                let r = row + 1;
+                                while (r < BOARD_SIZE && b[r][col] === null) {
+                                    move.push({ row: r, col });
+                                    moves.push([...move]);
+                                    r++;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    for (let row = 0; row < BOARD_SIZE; row++) {
+                        for (let col = 0; col < BOARD_SIZE - 1; col++) {
+                            if (b[row][col] === null && b[row][col + 1] === null) {
+                                const move = [{ row, col }];
+                                let c = col + 1;
+                                while (c < BOARD_SIZE && b[row][c] === null) {
+                                    move.push({ row, col: c });
+                                    moves.push([...move]);
+                                    c++;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                return moves;
+            }
+            
+            UCB1(explorationParam = 1.41) {
+                if (this.visits === 0) return Infinity;
+                // wins/visits representa taxa de vitória (quanto maior, melhor)
+                return (this.wins / this.visits) + explorationParam * Math.sqrt(Math.log(this.parent.visits) / this.visits);
+            }
+            
+            selectChild() {
+                return this.children.reduce((best, child) => 
+                    child.UCB1() > best.UCB1() ? child : best
+                );
+            }
+            
+            addChild(move, player) {
+                const newBoard = this.board.map(row => [...row]);
+                move.forEach(({ row, col }) => {
+                    newBoard[row][col] = player;
+                });
+                
+                const child = new MCTSNode(newBoard, player === 'vertical' ? 'horizontal' : 'vertical', move, this);
+                this.children.push(child);
+                
+                const index = this.untriedMoves.findIndex(m => 
+                    m.length === move.length && m.every((cell, i) => 
+                        cell.row === move[i].row && cell.col === move[i].col
+                    )
+                );
+                if (index !== -1) {
+                    this.untriedMoves.splice(index, 1);
+                }
+                
+                return child;
+            }
+            
+            update(result) {
+                this.visits++;
+                this.wins += result;
+            }
+        }
+        
+        function runMCTS(rootBoard, rootPlayer, timeLimit) {
+            const root = new MCTSNode(rootBoard, rootPlayer);
+            const startTime = Date.now();
+            let iterations = 0;
+            
+            while (Date.now() - startTime < timeLimit) {
+                let node = root;
+                const simBoard = rootBoard.map(row => [...row]);
+                let simPlayer = rootPlayer;
+                
+                // Selection
+                while (node.getUntriedMoves().length === 0 && node.children.length > 0) {
+                    node = node.selectChild();
+                    if (node.move) {
+                        node.move.forEach(({ row, col }) => {
+                            simBoard[row][col] = simPlayer;
+                        });
+                        simPlayer = simPlayer === 'vertical' ? 'horizontal' : 'vertical';
+                    }
+                }
+                
+                // Expansion
+                const untriedMoves = node.getUntriedMoves();
+                if (untriedMoves.length > 0) {
+                    const move = untriedMoves[Math.floor(Math.random() * untriedMoves.length)];
+                    move.forEach(({ row, col }) => {
+                        simBoard[row][col] = simPlayer;
+                    });
+                    node = node.addChild(move, simPlayer);
+                    simPlayer = simPlayer === 'vertical' ? 'horizontal' : 'vertical';
+                }
+                
+                // Simulation
+                const result = simulateGame(simBoard, simPlayer, rootPlayer);
+                
+                // Backpropagation
+                while (node !== null) {
+                    node.update(result);
+                    node = node.parent;
+                }
+                
+                iterations++;
+            }
+            
+            // Retornar melhor jogada
+            let bestChild = null;
+            let bestVisits = -1;
+            
+            for (const child of root.children) {
+                if (child.visits > bestVisits) {
+                    bestVisits = child.visits;
+                    bestChild = child;
+                }
+            }
+            
+            return bestChild ? bestChild.move : null;
+        }
+        
+        function simulateGame(boardState, startPlayer, aiPlayer) {
+            const simBoard = boardState.map(row => [...row]);
+            let currentPlayer = startPlayer;
+            let lastPlayerToMove = null;
+            let movesCount = 0;
+            const maxMoves = 100;
+            
+            while (movesCount < maxMoves) {
+                const moves = getAllMovesForSimBoard(simBoard, currentPlayer);
+                
+                if (moves.length === 0) {
+                    // Jogador atual não tem jogadas disponíveis
+                    // O ÚLTIMO a jogar (lastPlayerToMove) PERDE
+                    // Se lastPlayerToMove é a IA, ela perdeu (retorna 0)
+                    // Se lastPlayerToMove é o oponente, a IA ganhou (retorna 1)
+                    if (lastPlayerToMove === null) {
+                        return 0.5; // Nenhum movimento foi feito ainda
+                    }
+                    return lastPlayerToMove === aiPlayer ? 0 : 1;
+                }
+                
+                // Escolher jogada aleatória
+                const move = moves[Math.floor(Math.random() * moves.length)];
+                move.forEach(({ row, col }) => {
+                    simBoard[row][col] = currentPlayer;
+                });
+                
+                lastPlayerToMove = currentPlayer;
+                currentPlayer = currentPlayer === 'vertical' ? 'horizontal' : 'vertical';
+                movesCount++;
+            }
+            
+            return 0.5; // Empate por timeout
+        }
+        
+        function getAllMovesForSimBoard(simBoard, player) {
+            const moves = [];
+            
+            if (player === 'vertical') {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    for (let row = 0; row < BOARD_SIZE - 1; row++) {
+                        if (simBoard[row][col] === null && simBoard[row + 1][col] === null) {
+                            const move = [{ row, col }];
+                            let r = row + 1;
+                            while (r < BOARD_SIZE && simBoard[r][col] === null) {
+                                move.push({ row: r, col });
+                                moves.push([...move]);
+                                r++;
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE - 1; col++) {
+                        if (simBoard[row][col] === null && simBoard[row][col + 1] === null) {
+                            const move = [{ row, col }];
+                            let c = col + 1;
+                            while (c < BOARD_SIZE && simBoard[row][c] === null) {
+                                move.push({ row, col: c });
+                                moves.push([...move]);
+                                c++;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return moves;
+        }
+        
+        // ===== Minimax Original =====
+        
+        function getBoardHash() {
+            let hash = '';
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    if (board[row][col] === null) hash += '0';
+                    else if (board[row][col] === 'vertical') hash += '1';
+                    else hash += '2';
+                }
+            }
+            return hash;
+        }
+        
+        function getAllPossibleMoves(player) {
+            const moves = [];
+            
+            if (player === 'vertical') {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    for (let row = 0; row < BOARD_SIZE - 1; row++) {
+                        if (board[row][col] === null && board[row + 1][col] === null) {
+                            const move = [{ row, col }];
+                            let r = row + 1;
+                            while (r < BOARD_SIZE && board[r][col] === null) {
+                                move.push({ row: r, col });
+                                moves.push([...move]);
+                                r++;
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE - 1; col++) {
+                        if (board[row][col] === null && board[row][col + 1] === null) {
+                            const move = [{ row, col }];
+                            let c = col + 1;
+                            while (c < BOARD_SIZE && board[row][c] === null) {
+                                move.push({ row, col: c });
+                                moves.push([...move]);
+                                c++;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return moves;
+        }
+        
+        function makeMove(move, player) {
+            move.forEach(({ row, col }) => {
+                board[row][col] = player;
+            });
+        }
+        
+        function undoMove(move) {
+            move.forEach(({ row, col }) => {
+                board[row][col] = null;
+            });
+        }
+        
+        function hasMovesAvailable(player) {
+            return getAllPossibleMoves(player).length > 0;
+        }
+        
+        function evaluatePosition() {
+            const aiMoves = getAllPossibleMoves(aiPlayer).length;
+            const opponentPlayer = aiPlayer === 'vertical' ? 'horizontal' : 'vertical';
+            const opponentMoves = getAllPossibleMoves(opponentPlayer).length;
+            
+            // Se o oponente não tem jogadas, NÓS ganhamos! (porque ele não consegue jogar)
+            if (opponentMoves === 0) return 1000;
+            // Se NÓS não temos jogadas, perdemos
+            if (aiMoves === 0) return -1000;
+            
+            // Estratégia: Queremos MAXIMIZAR as jogadas do oponente e MINIMIZAR as nossas
+            // Porque queremos que ele seja FORÇADO a fazer a última jogada
+            // Quanto mais jogadas ele tiver, mais provável é que ele fique preso
+            return (opponentMoves * 2) - aiMoves;
+        }
+        
+        function minimax(depth, isMaximizing, alpha, beta, maxDepth) {
+            if (Date.now() - searchStartTime > timeLimit) {
+                return 0;
+            }
+            
+            const boardHash = getBoardHash();
+            const ttKey = `${boardHash}_${depth}_${isMaximizing}`;
+            
+            if (gameMode === 'ai-medium') {
+                const cached = transpositionTable.get(ttKey);
+                if (cached !== undefined && cached.depth >= depth) {
+                    return cached.value;
+                }
+            }
+            
+            const currentPlayerInSim = isMaximizing ? aiPlayer : (aiPlayer === 'vertical' ? 'horizontal' : 'vertical');
+            
+            // Terminal: se o jogador atual não tem jogadas disponíveis
+            if (!hasMovesAvailable(currentPlayerInSim)) {
+                // O jogador atual não consegue jogar, então o ANTERIOR fez a última jogada e PERDE
+                // Se estamos a maximizar (turno da IA) e a IA não consegue jogar,
+                // significa que o oponente fez a última jogada e PERDEU, então IA GANHOU
+                // Se estamos a minimizar (turno do oponente) e ele não consegue jogar,
+                // significa que a IA fez a última jogada e PERDEU, então oponente GANHOU
+                const value = isMaximizing ? 1000 : -1000;
+                if (gameMode === 'ai-medium') {
+                    transpositionTable.set(ttKey, { value, depth });
+                }
+                return value;
+            }
+            
+            if (depth >= maxDepth) {
+                const value = evaluatePosition();
+                if (gameMode === 'ai-medium') {
+                    transpositionTable.set(ttKey, { value, depth });
+                }
+                return value;
+            }
+            
+            const moves = getAllPossibleMoves(currentPlayerInSim);
+            
+            if (isMaximizing) {
+                let maxEval = -Infinity;
+                for (const move of moves) {
+                    makeMove(move, currentPlayerInSim);
+                    const evaluation = minimax(depth + 1, false, alpha, beta, maxDepth);
+                    undoMove(move);
+                    maxEval = Math.max(maxEval, evaluation);
+                    alpha = Math.max(alpha, evaluation);
+                    if (beta <= alpha) break;
+                }
+                
+                if (gameMode === 'ai-medium') {
+                    transpositionTable.set(ttKey, { value: maxEval, depth });
+                }
+                return maxEval;
+            } else {
+                let minEval = Infinity;
+                for (const move of moves) {
+                    makeMove(move, currentPlayerInSim);
+                    const evaluation = minimax(depth + 1, true, alpha, beta, maxDepth);
+                    undoMove(move);
+                    minEval = Math.min(minEval, evaluation);
+                    beta = Math.min(beta, evaluation);
+                    if (beta <= alpha) break;
+                }
+                
+                if (gameMode === 'ai-medium') {
+                    transpositionTable.set(ttKey, { value: minEval, depth });
+                }
+                return minEval;
+            }
+        }
+        
+        function getBestMove() {
+            searchStartTime = Date.now();
+            
+            // Minimax com TT para os níveis de IA
+            if (gameMode === 'ai-medium') {
+                transpositionTable.clear();
+            }
+            
+            let maxDepth = 3;
+            if (gameMode === 'ai-easy') {
+                maxDepth = 2;
+            } else if (gameMode === 'ai-medium') {
+                maxDepth = 6;
+            }
+            
+            const moves = getAllPossibleMoves(aiPlayer);
+            if (moves.length === 0) return null;
+            
+            let bestMove = moves[0];
+            let bestValue = -Infinity;
+            
+            for (let depth = 1; depth <= maxDepth; depth++) {
+                if (Date.now() - searchStartTime > timeLimit) {
+                    break;
+                }
+                
+                let currentBestMove = null;
+                let currentBestValue = -Infinity;
+                
+                for (const move of moves) {
+                    if (Date.now() - searchStartTime > timeLimit) {
+                        break;
+                    }
+                    
+                    makeMove(move, aiPlayer);
+                    const value = minimax(0, false, -Infinity, Infinity, depth);
+                    undoMove(move);
+                    
+                    if (value > currentBestValue) {
+                        currentBestValue = value;
+                        currentBestMove = move;
+                    }
+                }
+                
+                if (currentBestMove && currentBestValue > bestValue) {
+                    bestValue = currentBestValue;
+                    bestMove = currentBestMove;
+                }
+            }
+            
+            return bestMove;
+        }
+        
+        // ============ FIM ALGORITMOS ============
+        
+        function aiMove() {
+            if (canSwap && Math.random() < 0.3) {
+                swapPlayers();
+                return;
+            }
+            
+            isAiThinking = true;
+            document.getElementById('aiThinking').style.display = 'block';
+            
+            setTimeout(() => {
+                const bestMove = getBestMove();
+                
+                if (bestMove) {
+                    selectedCells = bestMove;
+                    confirmMove();
+                } else {
+                    // IA não tem jogadas, ela perde
+                    endGame(aiPlayer);
+                }
+                
+                isAiThinking = false;
+                document.getElementById('aiThinking').style.display = 'none';
+            }, 300);
+        }
+        
+        // ============ FIM ALGORITMOS ============
+        
+        function isGameOver() {
+            const nextPlayer = currentPlayer === 'vertical' ? 'horizontal' : 'vertical';
+            return !hasMovesAvailable(nextPlayer);
+        }
+        
+        function endGame(loser = null) {
+            // Se não foi especificado quem perdeu, determinar baseado no currentPlayer
+            if (loser === null) {
+                loser = currentPlayer;
+            }
+            
+            // Determinar qual jogador perdeu baseado na orientação e se houve troca
+            let loserText, winnerText;
+            if (orientationSwapped) {
+                // Após troca: vertical = 2º jogador, horizontal = 1º jogador
+                loserText = loser === 'vertical' ? '2º Jogador' : '1º Jogador';
+                winnerText = loser === 'vertical' ? '1º Jogador' : '2º Jogador';
+            } else {
+                // Antes da troca: vertical = 1º jogador, horizontal = 2º jogador
+                loserText = loser === 'vertical' ? '1º Jogador' : '2º Jogador';
+                winnerText = loser === 'vertical' ? '2º Jogador' : '1º Jogador';
+            }
+            
+            let message = `O ${winnerText} venceu!\n\nO ${loserText} fez a última jogada e perdeu.`;
+            
+            if (gameMode !== 'pvp') {
+                if (loser.toLowerCase() === aiPlayer) {
+                    message = '🎉 Parabéns! Venceste a IA!\n\nA IA fez a última jogada e perdeu.';
+                } else {
+                    message = '😔 A IA venceu!\n\nFizeste a última jogada e perdeste. Tenta novamente!';
+                }
+            }
+            
+            document.getElementById('winnerText').textContent = message;
+            document.getElementById('gameOver').classList.add('show');
+        }
+        
+        function cancelSelection() {
+            selectedCells = [];
+            updatePreview();
+            validateSelection();
+        }
+        
+        function updateDisplay() {
+            // Determinar qual jogador baseado na orientação e se houve troca
+            let playerText;
+            if (orientationSwapped) {
+                // Após troca: vertical = 2º jogador, horizontal = 1º jogador
+                playerText = currentPlayer === 'vertical' ? '2º Jogador' : '1º Jogador';
+            } else {
+                // Antes da troca: vertical = 1º jogador, horizontal = 2º jogador
+                playerText = currentPlayer === 'vertical' ? '1º Jogador' : '2º Jogador';
+            }
+            
+            let displayText = `Vez do ${playerText}`;
+            
+            if (gameMode !== 'pvp' && currentPlayer === aiPlayer) {
+                displayText = `Vez da IA (${playerText})`;
+            }
+            
+            document.getElementById('currentPlayer').textContent = displayText;
+            
+            const orientation = currentPlayer === 'vertical' ? 'verticalmente' : 'horizontalmente';
+            document.getElementById('instructions').textContent = 
+                `Clique nas células para selecionar onde colocar as peças ${orientation} (mínimo 2 adjacentes)`;
+            
+            document.getElementById('confirmBtn').disabled = true;
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+        
+        function resetGame() {
+            board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
+            currentPlayer = 'vertical';
+            aiPlayer = 'horizontal';
+            selectedCells = [];
+            moveCount = 0;
+            canSwap = false;
+            isAiThinking = false;
+            orientationSwapped = false; // Reset da flag
+            document.getElementById('gameOver').classList.remove('show');
+            document.getElementById('swapBtn').style.display = 'none';
+            document.getElementById('aiThinking').style.display = 'none';
+            initBoard();
+        }
+        
+        document.getElementById('confirmBtn').addEventListener('click', confirmMove);
+        document.getElementById('cancelBtn').addEventListener('click', cancelSelection);
+        document.getElementById('resetBtn').addEventListener('click', resetGame);
+        document.getElementById('swapBtn').addEventListener('click', swapPlayers);
+        
+        initBoard();
+    </script>
+</body>
+</html>
